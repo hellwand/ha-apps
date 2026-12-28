@@ -1,0 +1,30 @@
+name: TasmoFleet
+version: "0.66.1"
+slug: tasmofleet
+description: Tasmota fleet manager and safe over-the-air updater
+url: https://github.com/hellwand/tasmofleet
+arch:
+  - amd64
+  - aarch64
+image: ghcr.io/hellwand/tasmofleet-ha
+stage: experimental
+ingress: true
+ingress_port: 8099
+panel_title: TasmoFleet
+panel_icon: mdi:lightbulb-group
+panel_admin: true
+ports:
+  8080/tcp: null
+  80/tcp: 8081
+watchdog: "http://[HOST]:[PORT:8099]/healthz"
+backup: hot
+backup_pre: /usr/local/bin/tasmofleet db snapshot
+backup_post: /usr/local/bin/tasmofleet db snapshot --remove
+backup_exclude:
+  - "*/ha-backup/not-in-the-backup"
+  - "*/tmp/*"
+  - "*/.tmp-*"
+  - "*/.snapshot-*"
+options: {}
+schema:
+  initial_admin_password: password?
