@@ -1,3 +1,13 @@
+## 0.66.2 "Macquarie" (2026-12-29)
+
+### Upgrade notes: action may be required
+
+- **Home Assistant app only: the default port of the firmware server is now 8092, so check your firmware base URL.** If you never changed the port on the app's Network tab, the update moves the firmware server from host port 8081 to 8092. Replace `:8081` with `:8092` in the firmware base URL (System, Settings, Advanced) and restart the app, or enter 8081 for `80/tcp` on the Network tab to keep the old port. A port you set yourself stays. Docker and Unraid installations are not affected (#1800)
+
+### Fixed
+
+- **The Home Assistant app starts next to the OpenThread Border Router.** Home Assistant app: the firmware server is mapped to host port 8092 instead of 8081 by default. The OpenThread Border Router app uses 8081, so TasmoFleet did not start on installations with Thread ("port 8081 is already in use") (#1800)
+
 ## 0.66.1 "Macquarie" (2026-12-28)
 
 ### Added
@@ -114,19 +124,4 @@
 ### Fixed
 
 - **A new installation whose container sets the device networks now leads its first admin to the setup and starts in Simple mode.** An installation with no finished setup and no device is new, however its device networks are set: the dashboard sends an admin who signs in by trusted header, OIDC, a local account or Home Assistant ingress to the setup, and finishing the setup stores Simple mode (a mode fixed by the container still wins). Before, `TASMOFLEET_DEVICE_NETWORKS` made the dashboard skip the setup, which stayed reachable only by its address or the first-start link. An installation that already holds devices keeps its mode: it is not sent into the setup, and finishing the setup by its address no longer changes the mode. The setup page no longer ticks the network scan when the field holds a range wider than one scan covers, and says when the field shows the stored value instead of a suggestion (#1693)
-
-## 0.59.0 "Lindesnes" (2026-12-11)
-
-### Changed
-
-- **Text, links and status colours meet the enhanced 7:1 contrast, and the focus ring inside menus, segmented controls and text fields is 3 px wide.** In the light and the dark theme, secondary text, links, the primary and the destructive button, the ok, warning, danger and neutral text colours, the console hint and the dim terminal text are raised from the AA contrast to 7:1 (WCAG 1.4.6). A focus ring drawn inside a clipping container is 3 px wide (WCAG 2.4.13); rings outside the control stay 2 px (#1269)
-- **Small controls are easier to hit and buttons sit further apart.** The info button, "Reset to default", the select boxes of the tables (select-all included), the Copy buttons, the device header's update button, the crumb links, the table links, the setting switches, the toast's close button, the sign-in brand link and a linked badge are at least 28 px targets with a mouse and 44 px on a phone; the console's folded reply is a 44 px target on a phone. Buttons side by side are 12 px apart (#1270, #1391)
-
-### Fixed
-
-- **A Power command sent right after a Backlog that switched the same relay is no longer answered by the Backlog's echo.** Over MQTT, a default Tasmota follows the reply of a Power part with a plain `stat/<topic>/POWER2` echo. After a Backlog whose parts had all answered (for example `Backlog TelePeriod 60; Power2 ON`, then `Power2 OFF`), that echo could answer the next Power command and show the relay in the wrong state. The device's topic is now held 600 ms after the last reply of a Backlog with a Power part (10 s at most) and the echo is dropped; a Backlog without a Power part gives the topic back at once. A `Delay` longer than 10 s inside a Backlog stays a known limit (#1696)
-- **A restart announced on a topic that another device also uses no longer writes that device's boot count and restart reason.** Such an INFO3 still counts as one restart, but a foreign restart can no longer add a step to the restart history or make a crash look deliberate (#1692)
-- **Restore reads the group topics of a device stored by hostname.** After a restore, the group topics of such a device are read and stored before the verifying backup, instead of being refused as a changed device and left to the background reader (#1700)
-- **The audit log names a changed setting by a noun.** A summary no longer reads "Changed setting: Keep audit entries for" or "Send when and 2 more": nine settings whose form label starts a sentence (the firmware, HTTP check, settings reread and device report intervals, the audit entry age limit, the update notice filter, the e-mail recipients, the settings memory warning level and the minimum backup age) are listed under a noun; the settings page keeps its labels (#1698)
-- CI: a flaky e2e test of the device list's sideways scroll is fixed; the table itself kept its scroll across live refreshes (#1656)
 

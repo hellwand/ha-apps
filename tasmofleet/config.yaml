@@ -1,5 +1,5 @@
 name: TasmoFleet
-version: "0.66.1"
+version: "0.66.2"
 slug: tasmofleet
 description: Tasmota fleet manager and safe over-the-air updater
 url: https://github.com/hellwand/tasmofleet
@@ -15,7 +15,7 @@ panel_icon: mdi:lightbulb-group
 panel_admin: true
 ports:
   8080/tcp: null
-  80/tcp: 8081
+  80/tcp: 8092
 watchdog: "http://[HOST]:[PORT:8099]/healthz"
 backup: hot
 backup_pre: /usr/local/bin/tasmofleet db snapshot
