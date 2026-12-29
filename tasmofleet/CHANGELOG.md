@@ -1,3 +1,19 @@
+## 0.67.0 "Smalls" (2026-12-29)
+
+### Added
+
+- **The Home Assistant app takes the MQTT broker from Home Assistant.** With the Mosquitto broker app installed, the setup chooses it and nothing is typed; TasmoFleet asks Home Assistant for the login on its own, follows a changed password and stores neither. Existing installations keep their broker: choose **Home Assistant** under System, Settings, MQTT to switch (#1625, #209)
+
+### Changed
+
+- Home Assistant app: the unused local admin account reads "Not set up" instead of "Password change due", and its page says that there is nothing to do (#1625)
+
+### Fixed
+
+- **Home Assistant backups no longer miss TasmoFleet when it deletes an old file at the same moment.** When TasmoFleet deleted a file (an old device backup, a firmware file, a database snapshot) while Home Assistant packed the app's data, Home Assistant left the whole app out of the backup and still reported the backup as completed. Deletes now wait until the app is packed (#1626)
+- Home Assistant app: the setup suggested Home Assistant's internal container network as the device network, where no device ever is. It now suggests the network Home Assistant is in, and the firmware base URL (#1803)
+- Add devices said "MQTT discovery is switched off" when only the broker was missing. It now says that no MQTT broker is set up and links to the MQTT settings (#1804)
+
 ## 0.66.2 "Macquarie" (2026-12-29)
 
 ### Upgrade notes: action may be required
@@ -114,14 +130,4 @@
 - **The dashboard's Offline tile says how many of the offline devices are production.** The tile keeps its number and its link. While at least one offline device is marked development or lab, its hint reads, for example, "3 production · 9 development or lab" instead of "not reachable"; the two numbers add up to the tile's value. Development and lab devices still count in the Offline tile and in Needs attention; a later release lets only production devices degrade the status, see #1343 (#1335, thanks @Noschvie)
 - **The device page shows the MQTT host a device really uses, and flags it when it is not TasmoFleet's broker.** The Identity card has an MQTT host row (`host:port`, port 0 shown as 1883) and a neutral "Differs from broker host" badge when that host shares no name or address with the broker host configured in TasmoFleet; ports 1883 and 8883 of one broker count as the same broker. The badge compares with the configured broker host only, not with the aliases heard on the broker (#597), and it stays off while MQTT is off. Known limit: every device is flagged when the broker host configured in TasmoFleet shares no address with the host the devices use, for example a loopback address for a broker on the same machine, or a container or add-on service name (#1330, thanks @Noschvie)
 - **The device list has an optional Tags column.** Show it in Columns, like OTA URL and Group topic. Each tag is a link that narrows the list to the devices with that tag, as the Tag select does, and keeps your search, the other filters and the sort; the column sorts by the tags as they are listed. Setting tags on several devices at once follows in 0.61.0, see #1621 (#1006, thanks @Noschvie)
-
-## 0.59.1 "Lindesnes" (2026-12-11)
-
-### Changed
-
-- **Text is larger on phones, and lines have more room at every width.** On screens narrower than 45rem, body text, controls and card headings are 17 px (Apple's Body size), secondary lines 15 px, hints 13 px and badges 12 px, and the titles grow with them; desktop keeps its text sizes. Text has a line height of 1.5 and headings and titles 1.3 at every width (WCAG 1.4.8), so desktop pages are a few pixels taller; the compact device header keeps 1.25 and the number in a stat tile 1.2. This visible change ships in a patch release on purpose, as the last part of the 0.59 accessibility work (#1271)
-
-### Fixed
-
-- **A new installation whose container sets the device networks now leads its first admin to the setup and starts in Simple mode.** An installation with no finished setup and no device is new, however its device networks are set: the dashboard sends an admin who signs in by trusted header, OIDC, a local account or Home Assistant ingress to the setup, and finishing the setup stores Simple mode (a mode fixed by the container still wins). Before, `TASMOFLEET_DEVICE_NETWORKS` made the dashboard skip the setup, which stayed reachable only by its address or the first-start link. An installation that already holds devices keeps its mode: it is not sent into the setup, and finishing the setup by its address no longer changes the mode. The setup page no longer ticks the network scan when the field holds a range wider than one scan covers, and says when the field shows the stored value instead of a suggestion (#1693)
 
